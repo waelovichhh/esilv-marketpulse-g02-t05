@@ -1,0 +1,40 @@
+name: Release
+on:
+  push:
+    branches: [main] # a merged PR is a push on main
+
+permissions:
+  contents: write # the default token may push a tag
+
+concurrency: release # never two releases at the same time
+
+jobs:
+  ci:
+    uses: ./.github/workflows/ci.yml # lint, then test
+
+  version:
+    needs: ci
+    runs-on: ubuntu-latest
+    outputs:
+      next: ${{ steps.bump.outputs.next }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0 # the whole history and the tags
+      - id: bump
+        run: ./scripts/next_version.sh
+
+  tag:
+    needs: version
+    if: needs.version.outputs.next != '' # nothing to release: stop here
+    runs-on: ubuntu-latest
+    env:
+      TAG: ${{ needs.version.outputs.next }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Create and push the annotated tag
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git tag -a "$TAG" -m "Release $TAG"
+          git push origin "$TAG"
