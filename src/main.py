@@ -8,9 +8,17 @@ from analytics import (
     calculate_period_return,
     calculate_relative_performance,
 )
+from providers.yahoo_provider import YAHOO_SYMBOLS, fetch_yahoo_prices
 
 
 DATA_DIR = Path("data/sample")
+
+# Where the prices come from: "yahoo" (live) or "csv" (local sample).
+PROVIDER = "yahoo"
+PROVIDER_LABELS = {
+    "yahoo": "Yahoo Finance via yfinance",
+    "csv": "Local CSV sample",
+}
 
 # These starter values mirror config/settings.yml.
 # settings.yml is a human-readable configuration contract in the CORE.
@@ -43,6 +51,14 @@ def normalize_price_row(row):
 
 def filter_prices(prices, ticker):
     return [row for row in prices if row["ticker"] == ticker]
+
+
+def load_series(ticker):
+    if PROVIDER == "yahoo":
+        return fetch_yahoo_prices(YAHOO_SYMBOLS[ticker], ticker)
+
+    prices = [normalize_price_row(row) for row in load_prices()]
+    return filter_prices(prices, ticker)
 
 
 def get_first_close(prices):
@@ -79,14 +95,13 @@ def display_base_100(series):
 
 def main():
     instruments = load_instruments()
-    prices = [normalize_price_row(row) for row in load_prices()]
 
     instrument = instruments["instrument"]
     benchmark = instruments["benchmark"]
 
     instrument_prices, benchmark_prices = align_series(
-        filter_prices(prices, instrument["ticker"]),
-        filter_prices(prices, benchmark["ticker"]),
+        load_series(instrument["ticker"]),
+        load_series(benchmark["ticker"]),
     )
 
     instrument_return = calculate_period_return(instrument_prices)
@@ -97,6 +112,9 @@ def main():
     )
 
     print("=== MarketPulse ===")
+    print()
+    print("Provider")
+    print(PROVIDER_LABELS[PROVIDER])
     print()
     print("Market configuration")
     print(f"Period   : {LOOKBACK_LABEL}")
