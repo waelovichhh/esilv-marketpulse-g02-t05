@@ -1,12 +1,69 @@
-# MarketPulse
+# Market Monitor and MarketPulse
+
+This repository contains the two parts of the module MESIFI472326 - Python, Git, Linux (ESILV A4).
+
+- **Market Monitor**: the final project, a live dashboard of prices and risk
+- **MarketPulse**: the guided labs, one instrument compared with its benchmark
+
+Team: G02 - T05, see [TEAM.md](TEAM.md)
+
+# Part 1 - Market Monitor (final project)
+
+## Run
+
+On a Linux machine with Python 3.11 or later:
+
+```bash
+git clone https://github.com/waelovichhh/esilv-marketpulse-g02-t05
+cd esilv-marketpulse-g02-t05
+./scripts/run.sh
+```
+
+Then open http://127.0.0.1:8050. The script creates the virtual environment, installs the dependencies and starts gunicorn.
+
+## What it shows
+
+- Choose one or several instruments and a period
+- Prices in base 100, drawdown and 21-day volatility
+- Return, max drawdown, volatility, one-day 99% historical VaR and Sharpe ratio (risk-free rate of 0)
+- Automatic refresh every 60 seconds. Prices are cached for 15 minutes, so Yahoo is not called at every refresh
+
+## Data layer
+
+Every source follows the same interface, `PriceSource`, in `src/monitor/data/source.py`.
+
+| Source | Use |
+|---|---|
+| Yahoo Finance | Default |
+| Bloomberg (`blpapi`) | Written, set `PRICE_SOURCE=bloomberg`. Not tested, because it needs a Terminal |
+| Teaching sample | Offline fallback, only for AAPL and SP500 |
+
+Order: recent cache, main source, old cache, offline fallback. The page always says where each price comes from.
+
+## Structure
+
+| Folder | Role |
+|---|---|
+| `src/monitor/data/` | Sources, cache and service |
+| `src/monitor/analytics/` | Returns and risk, pure functions |
+| `src/monitor/app/` | Dash layout and callback |
+| `tests/` | Unit tests, run by the CI |
+| `scripts/run.sh` | Installs and starts everything |
+| `deploy/market-monitor.service` | systemd service that restarts the dashboard |
+
+Settings are listed in `.env.example`.
+
+## CI
+
+`ci.yml` runs ruff, then pytest, on every push and pull request.
+`release.yml` runs the same checks on `main`, then creates the next version tag from the commit messages.
+
+# Part 2 - MarketPulse (labs)
 
 MarketPulse compares one instrument with its benchmark over the same period.
 It answers one question: did the instrument beat its benchmark over the last month?
 
 The result is shown in the terminal and in a Dash dashboard.
-
-- Course: MESIFI472326 - Python, Git, Linux (ESILV A4)
-- Team: G02 - T05, see [TEAM.md](TEAM.md)
 
 ## What is compared
 

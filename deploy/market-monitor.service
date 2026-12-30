@@ -1,0 +1,15 @@
+# Copy to /etc/systemd/system/, then: sudo systemctl enable --now market-monitor
+[Unit]
+Description=Market Monitor dashboard
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+User=svc-dash
+WorkingDirectory=/opt/dashboard
+ExecStart=/opt/dashboard/scripts/run.sh
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target
