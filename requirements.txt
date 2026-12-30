@@ -3,3 +3,7 @@
 yfinance
 dash
 plotly
+
+# Tools used by the CI.
+pytest
+ruff
