@@ -1,7 +1,7 @@
-from pathlib import Path
 import csv
 import json
 import sys
+from pathlib import Path
 
 from analytics import (
     align_series,
@@ -15,7 +15,6 @@ from providers.bloomberg_provider import (
     fetch_bloomberg_prices,
 )
 from providers.yahoo_provider import YAHOO_SYMBOLS, fetch_yahoo_prices
-
 
 DATA_DIR = Path("data/sample")
 

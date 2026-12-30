@@ -4,11 +4,10 @@ This file only displays the snapshot built by main.py.
 It never calls a provider and never calculates a return.
 """
 
-from dash import Dash, dcc, html
 import plotly.graph_objects as go
+from dash import Dash, dcc, html
 
 from main import build_market_snapshot
-
 
 INSTRUMENT_COLOR = "#257de0"
 BENCHMARK_COLOR = "#f47230"
