@@ -1,9 +1,10 @@
-# Direct dependencies of MarketPulse.
-# Install them with: python -m pip install -r requirements.txt
-yfinance
-dash
-plotly
+# Direct dependencies, with the versions used for the delivery.
+yfinance==1.9.0
+dash==4.5.2
+plotly==7.3.0
+pandas==3.1.2
+gunicorn==27.0.1
 
 # Tools used by the CI.
-pytest
-ruff
+pytest==9.2.0
+ruff==0.17.8
