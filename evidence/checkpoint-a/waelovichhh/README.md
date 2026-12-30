@@ -16,8 +16,7 @@ Then I added the first and last observation dates on a feature branch and merged
 
 ## Main difficulty
 
-Probleme d'orientation sur git git add evidence
-
+Probleme d'orientation sur git 
 ## Evidence
 
 - 01_terminal_python.png: MarketPulse running in the terminal
